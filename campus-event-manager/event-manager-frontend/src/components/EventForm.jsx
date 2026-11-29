@@ -18,7 +18,7 @@ export default function EventForm({
       : "",
     location: initialEvent?.location || "",
     category: initialEvent?.category || CATEGORIES[0],
-    status: initialEvent?.status || STATUSES[0],
+    status: initialEvent?.status || "Upcoming",
     capacity: initialEvent?.capacity ?? 50,
   });
 
@@ -28,13 +28,14 @@ export default function EventForm({
   const errors = { ...serverErrors, ...clientErrors };
 
   const handleChange = (field, value) => {
-    setForm({ ...form, [field]: value });
+    setForm((prev) => ({ ...prev, [field]: value }));
 
-    if (clientErrors[field]) {
-      const updated = { ...clientErrors };
+    setClientErrors((prev) => {
+      if (!prev[field]) return prev;
+      const updated = { ...prev };
       delete updated[field];
-      setClientErrors(updated);
-    }
+      return updated;
+    });
   };
 
   const validate = () => {
@@ -52,17 +53,18 @@ export default function EventForm({
     }
     if (!form.event_date_time) {
       newErrors.event_date_time = ["Date and time is required."];
+    } else if (!isEditing && new Date(form.event_date_time) <= new Date()) {
+      newErrors.event_date_time = ["Event date must be in the future."];
     }
     if (!form.location.trim()) newErrors.location = ["Location is required."];
     else if (form.location.trim().length > 255) {
       newErrors.location = ["Location must be 255 characters or fewer."];
     }
-    if (!form.capacity || Number(form.capacity) < 1) {
-      newErrors.capacity = ["Capacity must be at least 1."];
-    } else if (Number(form.capacity) > 1000) {
-      newErrors.capacity = ["Capacity cannot exceed 1000."];
+    const capacity = Number(form.capacity);
+    if (!Number.isInteger(capacity) || capacity < 1 || capacity > 1000) {
+      newErrors.capacity = ["Capacity must be a whole number from 1 to 1000."];
     }
-    if (!form.status) newErrors.status = ["Status is required."];
+    if (isEditing && !form.status) newErrors.status = ["Status is required."];
 
     return newErrors;
   };
@@ -79,11 +81,17 @@ export default function EventForm({
     setClientErrors({});
     setSubmitting(true);
 
+    const payload = {
+      ...form,
+      capacity: Number(form.capacity),
+    };
+
+    if (!isEditing) {
+      delete payload.status;
+    }
+
     try {
-      await onSubmit({
-        ...form,
-        capacity: Number(form.capacity),
-      });
+      await onSubmit(payload);
     } finally {
       setSubmitting(false);
     }
@@ -199,7 +207,9 @@ export default function EventForm({
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div
+            className={`grid grid-cols-1 ${isEditing ? "sm:grid-cols-2" : ""} gap-3`}
+          >
             <div>
               <label className="block text-xs font-semibold text-navy mb-1">
                 Category
@@ -222,25 +232,29 @@ export default function EventForm({
               )}
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-navy mb-1">
-                Status
-              </label>
-              <select
-                value={form.status}
-                onChange={(e) => handleChange("status", e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white"
-              >
-                {STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
-              {errors.status && (
-                <p className="mt-1 text-xs text-red-600">{errors.status[0]}</p>
-              )}
-            </div>
+            {isEditing && (
+              <div>
+                <label className="block text-xs font-semibold text-navy mb-1">
+                  Status
+                </label>
+                <select
+                  value={form.status}
+                  onChange={(e) => handleChange("status", e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white"
+                >
+                  {STATUSES.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+                {errors.status && (
+                  <p className="mt-1 text-xs text-red-600">
+                    {errors.status[0]}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">

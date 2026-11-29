@@ -66,7 +66,7 @@ class EventController extends Controller
         $query->orderBy($sortBy, $sortOrder)->orderBy('id', 'asc');
 
 
-        return EventResource::collection($query->paginate(9));
+        return EventResource::collection($query->paginate(9)->withQueryString());
 
     }
 
@@ -78,6 +78,7 @@ class EventController extends Controller
 
         $eventData = $request->validated();
         $eventData['user_id'] = $request->user()->id;
+        $eventData['status'] = 'Upcoming'; 
 
         $event = Event::create($eventData);
         $event->load('user:id,name');
@@ -121,16 +122,10 @@ class EventController extends Controller
         return response()->noContent();
     }
 
-    public function forceDelete(Request $request, Event $event): Response
+    public function forceDelete(Event $event): Response
     {
         Gate::authorize('forceDelete', $event);
-        $user = $request->user();
-
-
-        if ($user->role !== 'admin') {
-            abort(403, 'Only admins can permanently delete events.');
-        }
-
+     
         $event->forceDelete();
 
         return response()->noContent();
