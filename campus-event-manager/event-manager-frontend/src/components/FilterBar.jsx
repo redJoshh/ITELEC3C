@@ -76,6 +76,7 @@ export default function FilterBar({ filters, onChange, onReset }) {
           <span>To</span>
           <input
             type="date"
+            min={filters.date_from || undefined}
             value={filters.date_to}
             onChange={handle("date_to")}
             className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-navy"
