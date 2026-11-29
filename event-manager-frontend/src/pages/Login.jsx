@@ -71,7 +71,7 @@ export default function Login() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="karljatienza@gmail.com"
+              placeholder="usera@gmail.com"
               required
               className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-coral/30 focus:border-coral"
             />

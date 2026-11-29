@@ -40,7 +40,11 @@ export default function EventForm({
   const validate = () => {
     const newErrors = {};
 
-    if (!form.title.trim()) newErrors.title = ["Title is required."];
+    if (!form.title.trim()) {
+      newErrors.title = ["Title is required."];
+    } else if (form.title.trim().length > 255) {
+      newErrors.title = ["Title must be 255 characters or fewer."];
+    }
     if (!form.description.trim()) {
       newErrors.description = ["Description is required."];
     } else if (form.description.length > 500) {
@@ -50,15 +54,15 @@ export default function EventForm({
       newErrors.event_date_time = ["Date and time is required."];
     }
     if (!form.location.trim()) newErrors.location = ["Location is required."];
+    else if (form.location.trim().length > 255) {
+      newErrors.location = ["Location must be 255 characters or fewer."];
+    }
     if (!form.capacity || Number(form.capacity) < 1) {
       newErrors.capacity = ["Capacity must be at least 1."];
     } else if (Number(form.capacity) > 1000) {
       newErrors.capacity = ["Capacity cannot exceed 1000."];
     }
     if (!form.status) newErrors.status = ["Status is required."];
-    if (!form.capacity || Number(form.capacity) < 1) {
-      newErrors.capacity = ["Capacity must be at least 1."];
-    }
 
     return newErrors;
   };
