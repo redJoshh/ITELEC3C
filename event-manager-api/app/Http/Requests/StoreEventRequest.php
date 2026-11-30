@@ -29,7 +29,6 @@ class StoreEventRequest extends FormRequest
             'event_date_time' => ['required', 'date', 'after:now'],
             'location' => ['required', 'string', 'max:255'],
             'category' => ['required', Rule::in(Event::categories)],
-
             'capacity' => ['required', 'integer', 'min:1', 'max:1000'],
         ];
     }
