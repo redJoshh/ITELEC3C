@@ -31,7 +31,7 @@ export default function Events() {
   const [page, setPage] = useState(1);
 
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [search, setSearch] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -65,7 +65,7 @@ export default function Events() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDebouncedSearch(filters.search);
+      setSearch(filters.search);
     }, 300);
 
     return () => clearTimeout(timer);
@@ -75,7 +75,7 @@ export default function Events() {
     const params = { page };
 
     if (view === "active") {
-      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+      if (search.trim()) params.search = search.trim();
       if (filters.category) params.category = filters.category;
       if (filters.status) params.status = filters.status;
       if (filters.date_from) params.date_from = filters.date_from;
@@ -102,7 +102,7 @@ export default function Events() {
   }, [
     view,
     page,
-    debouncedSearch,
+    search,
     filters.category,
     filters.status,
     filters.date_from,
@@ -126,7 +126,7 @@ export default function Events() {
     setLoading(true);
     setPage(1);
     setFilters(DEFAULT_FILTERS);
-    setDebouncedSearch("");
+    setSearch("");
   };
 
   const handleTabChange = (nextView) => {
